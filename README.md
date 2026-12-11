@@ -45,6 +45,41 @@ For Google sign-in on Render, fill both `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIE
 
 The Blueprint uses Render's free plans for demonstration. Free services may sleep, and free Postgres is not appropriate for durable financial data. Upgrade to a persistent paid database and suitable service plans before storing real user or financial data. Password-reset email also requires configuring a production SMTP provider; the default Mailpit/localhost setup is for local development only.
 
+## Deploy on Railway
+
+Railway can deploy the API, frontend, and PostgreSQL database from this repository. For a public app that stays running, use a paid Railway plan and leave Serverless disabled for the API. Railway bills based on resource usage; the Hobby plan has a $5/month minimum usage commitment, and usage above the included amount can cost extra. Check the Railway usage dashboard and set usage limits before sharing the app.
+
+1. In Railway, create an **Empty Project** and add a PostgreSQL service.
+2. Add an API service from this GitHub repository. Set its root directory to `/backend`; Railway will build `backend/Dockerfile`.
+3. Add a frontend service from the same repository. Set its root directory to `/frontend`; Railway will build `frontend/Dockerfile`.
+4. Deploy both services once, then generate a public domain for each in **Settings → Networking**.
+5. Set the API variables:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (use the exact PostgreSQL service name) |
+   | `JWT_SECRET` | A unique, random secret of at least 32 bytes |
+   | `CORS_ALLOWED_ORIGINS` | `https://${{frontend.RAILWAY_PUBLIC_DOMAIN}}` (use the exact frontend service name) |
+   | `FRONTEND_URL` | `https://${{frontend.RAILWAY_PUBLIC_DOMAIN}}` |
+   | `DDL_AUTO` | `update` |
+   | `DEMO_DATA_ENABLED` | `false` |
+   | `INITIAL_ADMIN_REQUIRED` | `true` |
+   | `INITIAL_ADMIN_EMAIL` | The email address for your initial administrator |
+   | `INITIAL_ADMIN_PASSWORD` | A unique, strong password; save it securely |
+
+   `DATABASE_URL` is supported by the API's PostgreSQL configuration. Do not use the local demo accounts or passwords in a hosted deployment.
+6. Set the frontend variables:
+
+   | Variable | Value |
+   | --- | --- |
+   | `VITE_API_URL` | `https://${{api.RAILWAY_PUBLIC_DOMAIN}}/api` (use the exact API service name) |
+   | `VITE_GOOGLE_CLIENT_ID` | Optional; set this only if Google sign-in is configured |
+
+   These variables are used while the frontend Docker image is built, so redeploy the frontend after changing them. Confirm the frontend service's networking target port is `10000`.
+7. Redeploy both services after adding the variables. The frontend's generated Railway domain is the public app link to share.
+
+Password-reset email requires a production SMTP provider; the local Mailpit setup does not send public email. The application is a learning/demo app, not production banking software.
+
 ## Run services separately
 
 Start MySQL 8 and create a database named `smart_banking`. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `JWT_SECRET` for the API, then run:
