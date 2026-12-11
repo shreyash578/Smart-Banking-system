@@ -1,0 +1,9 @@
+{
+  "name": "northstar-banking",
+  "private": true,
+  "scripts": {
+    "start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1",
+    "stop": "docker compose down",
+    "logs": "docker compose logs -f"
+  }
+}

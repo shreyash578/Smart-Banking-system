@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/smart_banking;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+banking:
+  jwt:
+    # Local development only. Set JWT_SECRET to override this value.
+    secret: ${JWT_SECRET:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVm}
+
+DEMO_DATA_ENABLED: true
+
+banking:
+  cors:
+    allowed-origins: http://localhost:5173,http://127.0.0.1:5173
+  password-reset:
+    frontend-url: http://localhost:5173

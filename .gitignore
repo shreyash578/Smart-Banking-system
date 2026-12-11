@@ -1,0 +1,10 @@
+.env*
+!.env.example
+**/node_modules/
+**/dist/
+**/target/
+backend/data/
+.mvn-cache/
+.idea/
+.vscode/
+*.log
